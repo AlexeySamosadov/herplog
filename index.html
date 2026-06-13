@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HerpLog — Reptile &amp; Amphibian Husbandry Log</title>
+<meta name="description" content="A private, offline husbandry log for reptile and amphibian keepers. Track feedings, sheds, weight, temps and humidity for every animal. No account, all data stays on your device.">
+<link rel="canonical" href="https://alexeysamosadov.github.io/herplog/">
+<meta name="theme-color" content="#0f1f14">
+<meta property="og:title" content="HerpLog — Reptile &amp; Amphibian Husbandry Log">
+<meta property="og:description" content="Track feedings, sheds, weight, temps and humidity for every reptile. Private, offline, no account.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alexeysamosadov.github.io/herplog/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8E%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0c1810; --bg2:#0f1f14; --card:#13261a; --card2:#172e20;
+  --line:#22432e; --line2:#2c5639;
+  --txt:#dbe9df; --mut:#8aa593; --mut2:#6c8a78;
+  --acc:#5fb87a; --acc2:#7fd49a; --accd:#1c3c28;
+  --warn:#e0a33c; --warnbg:#3a2d12; --bad:#d8694e; --good:#5fb87a;
+  --rad:14px; --sh:0 2px 14px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:linear-gradient(180deg,var(--bg),var(--bg2)) fixed;
+  color:var(--txt);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-text-size-adjust:100%; min-height:100vh;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+a{color:var(--acc2)}
+.wrap{max-width:920px;margin:0 auto;padding:16px 16px 80px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0 18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:21px;letter-spacing:.2px}
+.brand .logo{font-size:26px;filter:saturate(1.2)}
+.brand small{display:block;font-weight:500;font-size:11.5px;color:var(--mut);letter-spacing:.3px}
+.spacer{flex:1}
+button,.btn{
+  font:inherit;cursor:pointer;border:1px solid var(--line2);background:var(--card2);color:var(--txt);
+  padding:9px 14px;border-radius:10px;transition:.13s;line-height:1;
+}
+button:hover,.btn:hover{border-color:var(--acc);background:var(--accd)}
+button:active{transform:translateY(1px)}
+.btn-acc{background:var(--acc);color:#08160d;border-color:var(--acc);font-weight:650}
+.btn-acc:hover{background:var(--acc2);border-color:var(--acc2)}
+.btn-sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn-ghost{background:transparent;border-color:var(--line)}
+.btn-pro{background:linear-gradient(135deg,#caa64a,#e6c766);color:#241a05;border:none;font-weight:700}
+.btn-pro:hover{filter:brightness(1.06)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 8px;border-radius:20px;background:var(--accd);color:var(--acc2);border:1px solid var(--line2)}
+.pill.pro{background:#3a2f0e;color:#e6c766;border-color:#5a4a16}
+
+input,select,textarea{
+  font:inherit;background:#0d1c12;color:var(--txt);border:1px solid var(--line);
+  border-radius:9px;padding:9px 10px;width:100%;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+label.fld{display:block;margin:0 0 10px}
+label.fld .lab{display:block;font-size:12px;color:var(--mut);margin:0 0 4px;letter-spacing:.2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+
+.empty{
+  text-align:center;color:var(--mut);padding:54px 20px;border:1.5px dashed var(--line);
+  border-radius:var(--rad);background:rgba(255,255,255,.012)
+}
+.empty .big{font-size:42px;margin-bottom:8px}
+
+/* animal cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.acard{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--rad);
+  padding:14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;position:relative;
+  transition:.13s;cursor:pointer
+}
+.acard:hover{border-color:var(--line2)}
+.acard.overdue{border-color:#6b4a1a;box-shadow:0 0 0 1px #6b4a1a inset, var(--sh)}
+.acard h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+.acard .sp{color:var(--mut);font-size:12.5px;margin-top:-4px}
+.acard .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:7px 9px}
+.stat .k{font-size:10.5px;color:var(--mut2);text-transform:uppercase;letter-spacing:.5px}
+.stat .v{font-size:14px;font-weight:600;margin-top:2px}
+.stat .v small{font-weight:500;color:var(--mut)}
+.up{color:var(--good)} .down{color:var(--bad)}
+.flag{
+  font-size:11.5px;font-weight:600;color:#f0c674;background:var(--warnbg);
+  border:1px solid #6b4a1a;border-radius:8px;padding:5px 9px;display:flex;align-items:center;gap:6px
+}
+.acard .acts{display:flex;gap:8px;margin-top:auto;padding-top:4px}
+.acard .acts .btn-sm{flex:1;text-align:center}
+
+/* detail view */
+.detail-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.detail-head h2{margin:0;font-size:23px}
+.detail-head .sp{color:var(--mut);font-size:13.5px;margin-top:3px}
+.tabbar{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.chip{font-size:12.5px;padding:6px 11px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--mut)}
+.chip.on{background:var(--accd);color:var(--acc2);border-color:var(--line2)}
+
+.entry{
+  display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)
+}
+.entry:last-child{border-bottom:none}
+.entry .ico{
+  flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:17px;
+  background:var(--bg2);border:1px solid var(--line)
+}
+.entry .body{flex:1;min-width:0}
+.entry .et{font-weight:600;font-size:14px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.entry .ed{font-size:12px;color:var(--mut2)}
+.entry .ex{color:var(--mut);font-size:13px;margin-top:2px;word-break:break-word}
+.tag{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--accd);color:var(--acc2);border:1px solid var(--line2)}
+.tag.ref{background:#3a1f1a;color:#e09680;border-color:#5a2c22}
+.tag.acc{background:#13301f;color:var(--acc2);border-color:var(--line2)}
+.del-x{color:var(--mut2);background:none;border:none;font-size:15px;padding:2px 6px;cursor:pointer;border-radius:6px}
+.del-x:hover{color:var(--bad);background:#2a1812}
+
+/* modal */
+.bg{position:fixed;inset:0;background:rgba(4,10,6,.72);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:50;padding:16px;overflow:auto}
+.modal{
+  background:var(--card);border:1px solid var(--line2);border-radius:16px;width:100%;max-width:460px;
+  padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.5);max-height:92vh;overflow:auto
+}
+.modal h3{margin:0 0 4px;font-size:19px}
+.modal .sub{color:var(--mut);font-size:13px;margin:0 0 16px}
+.modal .x{position:absolute}
+.mhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
+.mhead h3{font-size:19px;margin:0}
+.feat{list-style:none;padding:0;margin:0 0 16px}
+.feat li{padding:6px 0;display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--txt)}
+.feat li b{color:var(--acc2)}
+.feat li::before{content:"✓";color:var(--acc);font-weight:700;flex:none}
+.walletbox{display:flex;gap:8px;align-items:stretch;margin-bottom:6px}
+.walletbox input{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.note{font-size:12px;color:var(--mut2);margin:10px 0}
+.err{color:#e09680;font-size:13px;min-height:1px;margin:6px 0}
+.ok{color:var(--acc2);font-size:13px;min-height:1px;margin:6px 0}
+details.havekey{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+details.havekey summary{cursor:pointer;color:var(--mut);font-size:13px}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
+  background:var(--card2);border:1px solid var(--line2);color:var(--txt);padding:11px 18px;border-radius:12px;
+  box-shadow:var(--sh);opacity:0;transition:.25s;z-index:80;pointer-events:none;font-size:14px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.sec-title{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut2);margin:22px 0 10px}
+.proband{
+  background:linear-gradient(135deg,#172e20,#13261a);border:1px solid var(--line2);border-radius:var(--rad);
+  padding:16px;margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap
+}
+.proband .pt{flex:1;min-width:200px}
+.proband h4{margin:0 0 3px;font-size:16px}
+.proband p{margin:0;color:var(--mut);font-size:13px}
+.locked{filter:grayscale(.4) opacity(.55);pointer-events:none}
+.lockbadge{font-size:11px;color:#e6c766;background:#3a2f0e;border:1px solid #5a4a16;border-radius:7px;padding:2px 7px;margin-left:6px}
+
+.chart-wrap{background:var(--bg2);border:1px solid var(--line);border-radius:var(--rad);padding:14px;margin-bottom:14px;overflow:auto}
+.chart-wrap h4{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.overview-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.overview-tbl th,.overview-tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.overview-tbl th{color:var(--mut2);font-size:11px;text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+.overview-tbl tr:hover td{background:rgba(255,255,255,.02)}
+
+footer.ft{text-align:center;color:var(--mut2);font-size:12px;padding:30px 0 0;line-height:1.8}
+footer.ft a{color:var(--mut)}
+@media(max-width:560px){
+  .wrap{padding:12px 12px 70px}
+  .brand{font-size:18px}
+  .detail-head h2{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="logo">🦎</span>
+      <div>HerpLog<small>reptile &amp; amphibian husbandry log</small></div>
+    </div>
+    <div class="spacer"></div>
+    <span id="proPill"></span>
+    <button id="proBtn" class="btn-pro btn-sm">★ Pro</button>
+  </header>
+
+  <main id="view"></main>
+
+  <footer class="ft">
+    100% private &amp; offline — your data never leaves this device (localStorage).<br>
+    <a href="reptile-husbandry-log-app.html">Husbandry log guide</a> ·
+    <a href="snake-feeding-log.html">Snake feeding log</a> ·
+    <span id="ftcount"></span>
+  </footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ===================== LICENSE / PRO ===================== */
+const PUBLIC_JWK={"kty":"EC","x":"lmHzS9z4FsPJNrPj79yjRqijg_T9Hg0UoLvyHeQnF_k","y":"9SZ890BzGKfOa0hIIcwI_067Wo1lhYSDg5C9JaIu1KI","crv":"P-256"};
+const PAY={ wallet:"0xe339997037C7e1C81829fA3e110d3e82B4bDd48E", chain:"Base", token:"USDC", price:"9", contact:"https://github.com/AlexeySamosadov/herplog/issues/new" };
+let pro=false;
+
+function fromB(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s);const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+async function verifyLicense(str){try{const[p,sg]=str.trim().split(".");if(!p||!sg)return null;const k=await crypto.subtle.importKey("jwk",PUBLIC_JWK,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},k,fromB(sg),fromB(p)))return null;const pl=JSON.parse(new TextDecoder().decode(fromB(p)));if(pl.exp&&Math.floor(Date.now()/1000)>pl.exp)return{expired:true};return pl;}catch(e){return null;}}
+async function applyLicense(str,silent){const pl=await verifyLicense(str);if(pl&&!pl.expired&&pl.plan==="pro"){pro=true;localStorage.setItem("herplog_license",str);if(typeof render==="function")render();if(!silent){const o=document.querySelector("#licOk");if(o)o.textContent="Unlocked — thank you";setTimeout(()=>{const b=document.querySelector("#licBg");if(b)b.remove();},800);}return true;}if(!silent){const e=document.querySelector("#licErr");if(e)e.textContent=pl&&pl.expired?"License expired.":"Invalid key.";}return false;}
+
+function openLicense(){
+  closeModal();
+  const bg=document.createElement("div");
+  bg.className="bg"; bg.id="licBg";
+  bg.addEventListener("mousedown",e=>{if(e.target===bg)bg.remove();});
+  bg.innerHTML=`
+  <div class="modal">
+    <div class="mhead">
+      <div><h3>HerpLog Pro — 9 USDC</h3>
+      <div class="sub">One-time, lifetime. Pay in crypto, unlock instantly.</div></div>
+      <button class="btn-sm btn-ghost" onclick="document.getElementById('licBg').remove()">✕</button>
+    </div>
+    <ul class="feat">
+      <li><b>CSV export</b> — full records for your vet or breeder paperwork</li>
+      <li><b>Weight &amp; feeding charts</b> — spot trends, refusals, growth at a glance</li>
+      <li><b>Multi-animal overview</b> — every animal's status on one screen</li>
+      <li>Supports a tiny indie tool. No subscription, ever.</li>
+    </ul>
+    <div class="sec-title" style="margin-top:0">Pay ${PAY.price} ${PAY.token} on ${PAY.chain} to:</div>
+    <div class="walletbox">
+      <input id="walletF" readonly value="${PAY.wallet}">
+      <button class="btn-sm" id="copyWal">Copy</button>
+    </div>
+    <label class="fld"><span class="lab">Your payment tx hash (0x…)</span><input id="txh" placeholder="0x…" autocomplete="off"></label>
+    <label class="fld"><span class="lab">Your email (so we can reach you if needed)</span><input id="email" placeholder="you@example.com" autocomplete="off"></label>
+    <button class="btn-acc" id="getKey" style="width:100%">Get my key →</button>
+    <p class="note">Opens a pre-filled request on GitHub. An automated bot verifies your on-chain payment and replies with your license key, usually within minutes.</p>
+    <div class="err" id="licErr"></div><div class="ok" id="licOk"></div>
+    <details class="havekey">
+      <summary>Have a key? Activate it</summary>
+      <label class="fld" style="margin-top:10px"><span class="lab">License key</span><textarea id="licKey" rows="3" placeholder="paste your key…"></textarea></label>
+      <button class="btn-acc" id="actBtn" style="width:100%">Activate</button>
+    </details>
+  </div>`;
+  document.body.appendChild(bg);
+  document.getElementById("copyWal").onclick=()=>{navigator.clipboard.writeText(PAY.wallet).then(()=>toast("Wallet address copied"));};
+  document.getElementById("getKey").onclick=()=>{
+    const tx=document.getElementById("txh").value.trim();
+    const em=document.getElementById("email").value.trim();
+    if(!tx){document.getElementById("licErr").textContent="Paste your payment tx hash first.";return;}
+    window.open(PAY.contact+"?title=HerpLog%20Pro%20license%20request&body="+encodeURIComponent("Payment tx hash: "+tx+"\nEmail: "+em),"_blank");
+  };
+  document.getElementById("actBtn").onclick=()=>applyLicense(document.getElementById("licKey").value,false);
+}
+
+/* ===================== DATA LAYER ===================== */
+const LS="herplog_data_v1";
+let DB={animals:[]};
+function load(){try{const r=localStorage.getItem(LS);if(r)DB=JSON.parse(r);}catch(e){DB={animals:[]};}if(!DB.animals)DB.animals=[];}
+function save(){localStorage.setItem(LS,JSON.stringify(DB));}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+const TYPES={
+  feed:{label:"Feeding",ico:"🍴"},
+  shed:{label:"Shed",ico:"🐍"},
+  weight:{label:"Weight",ico:"⚖️"},
+  poop:{label:"Defecation",ico:"💩"},
+  env:{label:"Temp / Humidity",ico:"🌡️"},
+  vet:{label:"Vet / Health",ico:"🩺"},
+  note:{label:"General note",ico:"📝"}
+};
+
+/* ===================== HELPERS ===================== */
+const DAY=864e5;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmtDate(ts){const d=new Date(ts);return d.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});}
+function fmtDateTime(ts){const d=new Date(ts);return d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});}
+function daysAgo(ts){const n=Math.floor((Date.now()-ts)/DAY);return n;}
+function daysAgoTxt(ts){if(ts==null)return "—";const n=daysAgo(ts);return n<=0?"today":n===1?"1 day":n+" days";}
+function todayInput(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16);}
+
+function entriesOf(a,type){let e=a.entries||[];if(type)e=e.filter(x=>x.type===type);return e.slice().sort((x,y)=>y.ts-x.ts);}
+function lastFeed(a){return entriesOf(a,"feed")[0];}
+function lastShed(a){return entriesOf(a,"shed")[0];}
+function weightSeries(a){return entriesOf(a,"weight").filter(e=>e.grams!=null&&!isNaN(e.grams)).sort((x,y)=>x.ts-y.ts);}
+function isOverdue(a){if(!a.feedEvery)return false;const lf=lastFeed(a);if(!lf)return true;return daysAgo(lf.ts)>=a.feedEvery;}
+
+/* ===================== APP STATE / ROUTER ===================== */
+let cur=null;      // current animal id (detail) or null (list)
+let filter="all";  // detail tab filter
+
+function render(){
+  document.getElementById("proPill").innerHTML = pro?'<span class="pill pro">★ Pro</span>':'<span class="pill">Free</span>';
+  document.getElementById("proBtn").style.display = pro?"none":"";
+  const n=DB.animals.length, od=DB.animals.filter(isOverdue).length;
+  document.getElementById("ftcount").textContent = n? (n+" animal"+(n>1?"s":"")+(od?" · "+od+" to feed":"")) : "no animals yet";
+  if(cur && DB.animals.find(a=>a.id===cur)) renderDetail();
+  else { cur=null; renderList(); }
+}
+
+/* ----- LIST VIEW ----- */
+function renderList(){
+  const v=document.getElementById("view");
+  const overdue=DB.animals.filter(isOverdue);
+  let html="";
+
+  if(!pro){
+    html+=`<div class="proband">
+      <div class="pt"><h4>★ Unlock HerpLog Pro — 9 USDC</h4>
+      <p>CSV export · weight &amp; feeding charts · multi-animal overview. One-time, lifetime.</p></div>
+      <button class="btn-pro" onclick="openLicense()">Unlock Pro</button>
+    </div>`;
+  } else {
+    html+=`<div class="proband">
+      <div class="pt"><h4>★ Pro tools</h4><p>Overview of every animal · export all records to CSV.</p></div>
+      <button class="btn" onclick="openOverview()">Multi-animal overview</button>
+      <button class="btn" onclick="exportCSV()">Export CSV</button>
+    </div>`;
+  }
+
+  html+=`<div class="row" style="align-items:center;margin-bottom:14px">
+    <h2 style="margin:0;font-size:20px;flex:1">Your animals</h2>
+    <button class="btn-acc" onclick="openAnimalForm()">＋ Add animal</button>
+  </div>`;
+
+  if(overdue.length){
+    html+=`<div class="flag" style="margin-bottom:12px">⚠️ ${overdue.length} animal${overdue.length>1?"s":""} overdue to feed: ${overdue.map(a=>esc(a.name)).join(", ")}</div>`;
+  }
+
+  if(!DB.animals.length){
+    html+=`<div class="empty"><div class="big">🦎</div>
+      <p>No animals yet. Add your first reptile or amphibian to start logging feedings, sheds, weights and more.</p>
+      <button class="btn-acc" onclick="openAnimalForm()" style="margin-top:8px">＋ Add your first animal</button></div>`;
+  } else {
+    html+=`<div class="grid">`;
+    for(const a of DB.animals){
+      const lf=lastFeed(a), ls=lastShed(a), ws=weightSeries(a);
+      const last=ws[ws.length-1], prev=ws[ws.length-2];
+      let wv="—";
+      if(last){
+        wv=`${last.grams} g`;
+        if(prev){
+          const d=last.grams-prev.grams;
+          if(d>0) wv+=` <small class="up">▲${d}g</small>`;
+          else if(d<0) wv+=` <small class="down">▼${Math.abs(d)}g</small>`;
+          else wv+=` <small>±0</small>`;
+        }
+      }
+      const od=isOverdue(a);
+      html+=`<div class="acard ${od?"overdue":""}" onclick="openDetail('${a.id}')">
+        <h3>${esc(a.name)}</h3>
+        <div class="sp">${esc(a.species||"")}${a.morph?" · "+esc(a.morph):""}</div>
+        <div class="stats">
+          <div class="stat"><div class="k">Last fed</div><div class="v">${lf?daysAgoTxt(lf.ts)+" ago":"never"}</div></div>
+          <div class="stat"><div class="k">Weight</div><div class="v">${wv}</div></div>
+          <div class="stat"><div class="k">Last shed</div><div class="v">${ls?fmtDate(ls.ts):"—"}</div></div>
+          <div class="stat"><div class="k">Entries</div><div class="v">${(a.entries||[]).length}</div></div>
+        </div>
+        ${od?`<div class="flag">⚠️ Overdue to feed (every ${a.feedEvery}d)</div>`:""}
+        <div class="acts" onclick="event.stopPropagation()">
+          <button class="btn-sm btn-acc" onclick="openEntryForm('${a.id}')">＋ Log entry</button>
+          <button class="btn-sm" onclick="openDetail('${a.id}')">History</button>
+        </div>
+      </div>`;
+    }
+    html+=`</div>`;
+  }
+  v.innerHTML=html;
+}
+
+/* ----- DETAIL VIEW ----- */
+function openDetail(id){cur=id;filter="all";render();window.scrollTo(0,0);}
+function backToList(){cur=null;render();}
+
+function renderDetail(){
+  const a=DB.animals.find(x=>x.id===cur);
+  const v=document.getElementById("view");
+  const lf=lastFeed(a), ls=lastShed(a), ws=weightSeries(a);
+  const last=ws[ws.length-1], prev=ws[ws.length-2];
+  let wv="—",wcls="";
+  if(last){wv=last.grams+" g";if(prev){const d=last.grams-prev.grams;if(d>0){wv+=" ▲"+d+"g";wcls="up";}else if(d<0){wv+=" ▼"+Math.abs(d)+"g";wcls="down";}}}
+
+  let html=`<button class="btn-sm btn-ghost" onclick="backToList()">← All animals</button>
+  <div class="detail-head" style="margin-top:12px">
+    <div style="flex:1;min-width:200px">
+      <h2>${esc(a.name)}</h2>
+      <div class="sp">${esc(a.species||"unknown species")}${a.morph?" · "+esc(a.morph):""}${a.acquired?" · acquired "+esc(a.acquired):""}</div>
+    </div>
+    <button class="btn-acc" onclick="openEntryForm('${a.id}')">＋ Log entry</button>
+    <button class="btn-sm btn-ghost" onclick="openAnimalForm('${a.id}')">Edit</button>
+  </div>
+
+  <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));display:grid;gap:8px;margin:14px 0">
+    <div class="stat"><div class="k">Last fed</div><div class="v">${lf?daysAgoTxt(lf.ts)+" ago":"never"}${lf&&lf.prey?` <small>(${esc(lf.prey)})</small>`:""}</div></div>
+    <div class="stat"><div class="k">Latest weight</div><div class="v ${wcls}">${wv}</div></div>
+    <div class="stat"><div class="k">Last shed</div><div class="v">${ls?fmtDate(ls.ts):"—"}</div></div>
+    <div class="stat"><div class="k">Feed reminder</div><div class="v">${a.feedEvery?("every "+a.feedEvery+"d"+(isOverdue(a)?" ⚠️":"")):"off"}</div></div>
+  </div>`;
+
+  // PRO charts
+  if(pro){
+    html+=renderCharts(a);
+  } else if(ws.length>=2 || entriesOf(a,"feed").length>=2){
+    html+=`<div class="proband" style="margin:6px 0 14px">
+      <div class="pt"><h4>★ Charts &amp; CSV export <span class="lockbadge">Pro</span></h4>
+      <p>See this animal's weight &amp; feeding trends as graphs, export its records to CSV.</p></div>
+      <button class="btn-pro" onclick="openLicense()">Unlock Pro</button></div>`;
+  }
+
+  // filters
+  const counts={};
+  for(const e of (a.entries||[])) counts[e.type]=(counts[e.type]||0)+1;
+  html+=`<div class="tabbar">
+    <button class="chip ${filter==="all"?"on":""}" onclick="setFilter('all')">All (${(a.entries||[]).length})</button>`;
+  for(const t in TYPES){ if(counts[t]) html+=`<button class="chip ${filter===t?"on":""}" onclick="setFilter('${t}')">${TYPES[t].ico} ${TYPES[t].label} (${counts[t]})</button>`; }
+  html+=`</div>`;
+
+  const list=entriesOf(a,filter==="all"?null:filter);
+  if(!list.length){
+    html+=`<div class="empty"><div class="big">📋</div><p>No entries yet. Tap <b>＋ Log entry</b> to record a feeding, shed, weight and more.</p></div>`;
+  }else{
+    html+=`<div class="card-list" style="background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:4px 14px">`;
+    for(const e of list){ html+=entryRow(a,e); }
+    html+=`</div>`;
+  }
+  v.innerHTML=html;
+}
+function setFilter(t){filter=t;renderDetail();}
+
+function entryRow(a,e){
+  const T=TYPES[e.type]||{label:e.type,ico:"•"};
+  let detail="";
+  if(e.type==="feed"){
+    const tag = e.accepted==="refused"?`<span class="tag ref">refused</span>`:e.accepted==="accepted"?`<span class="tag acc">accepted</span>`:"";
+    detail=`${tag} ${e.prey?esc(e.prey):""}`;
+  } else if(e.type==="weight"){
+    detail=`<b>${e.grams} g</b>`;
+  } else if(e.type==="env"){
+    const ps=[];
+    if(e.warm!=null&&e.warm!=="")ps.push("warm "+esc(e.warm)+"°");
+    if(e.cool!=null&&e.cool!=="")ps.push("cool "+esc(e.cool)+"°");
+    if(e.humidity!=null&&e.humidity!=="")ps.push(esc(e.humidity)+"% RH");
+    detail=ps.join(" · ");
+  } else if(e.type==="shed"){
+    detail=e.note?esc(e.note):"shed recorded";
+  }
+  if(e.note && e.type!=="shed") detail+=(detail?`<div class="ex">${esc(e.note)}</div>`:`<span>${esc(e.note)}</span>`);
+  return `<div class="entry">
+    <div class="ico">${T.ico}</div>
+    <div class="body">
+      <div class="et">${T.label} <span class="ed">${fmtDateTime(e.ts)}</span></div>
+      <div class="ex">${detail||""}</div>
+    </div>
+    <button class="del-x" title="Delete entry" onclick="delEntry('${a.id}','${e.id}')">✕</button>
+  </div>`;
+}
+
+/* ===================== CHARTS (PRO, inline SVG) ===================== */
+function renderCharts(a){
+  let html="";
+  const ws=weightSeries(a);
+  if(ws.length>=2){
+    html+=`<div class="chart-wrap"><h4>Weight (g) over time</h4>${lineChart(ws.map(e=>({ts:e.ts,v:e.grams})))}</div>`;
+  }
+  // feeding chart: accepted vs refused per month, last 12 records as bars
+  const feeds=entriesOf(a,"feed").slice().sort((x,y)=>x.ts-y.ts);
+  if(feeds.length>=2){
+    html+=`<div class="chart-wrap"><h4>Feeding history (green=accepted, red=refused)</h4>${feedChart(feeds)}</div>`;
+  }
+  return html;
+}
+function lineChart(pts){
+  const W=620,H=170,P=34;
+  const xs=pts.map(p=>p.ts), vs=pts.map(p=>p.v);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...vs),y1=Math.max(...vs);
+  const xr=x1-x0||1, yr=(y1-y0)||1;
+  const X=t=>P+(t-x0)/xr*(W-P*2);
+  const Y=v=>H-P-(v-y0)/yr*(H-P*2);
+  let d="",dots="";
+  pts.forEach((p,i)=>{const px=X(p.ts).toFixed(1),py=Y(p.v).toFixed(1);d+=(i?"L":"M")+px+" "+py+" ";dots+=`<circle cx="${px}" cy="${py}" r="3" fill="#7fd49a"/>`;});
+  // y gridlines
+  let grid="";
+  for(let i=0;i<=3;i++){const yy=P+(H-P*2)*i/3;const val=Math.round(y1-(yr)*i/3);grid+=`<line x1="${P}" y1="${yy}" x2="${W-P}" y2="${yy}" stroke="#22432e" stroke-width="1"/><text x="6" y="${yy+3.5}" fill="#6c8a78" font-size="10">${val}</text>`;}
+  const x0l=fmtDate(x0),x1l=fmtDate(x1);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet" role="img">
+    ${grid}
+    <path d="${d}" fill="none" stroke="#5fb87a" stroke-width="2"/>
+    ${dots}
+    <text x="${P}" y="${H-8}" fill="#6c8a78" font-size="10">${x0l}</text>
+    <text x="${W-P}" y="${H-8}" fill="#6c8a78" font-size="10" text-anchor="end">${x1l}</text>
+  </svg>`;
+}
+function feedChart(feeds){
+  const show=feeds.slice(-16);
+  const W=620,H=140,P=24;
+  const n=show.length, bw=Math.min(34,(W-P*2)/n-6);
+  const gap=((W-P*2)-bw*n)/(n+1);
+  let bars="";
+  show.forEach((f,i)=>{
+    const x=P+gap+(bw+gap)*i;
+    const ref=f.accepted==="refused";
+    const h=ref?22:H-P*2;
+    const y=H-P-h;
+    const col=ref?"#d8694e":"#5fb87a";
+    bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${col}"/>`;
+    if(i===0||i===n-1){bars+=`<text x="${(x+bw/2).toFixed(1)}" y="${H-7}" fill="#6c8a78" font-size="9" text-anchor="middle">${new Date(f.ts).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</text>`;}
+  });
+  const acc=show.filter(f=>f.accepted!=="refused").length;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet" role="img">
+    <line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#22432e"/>
+    ${bars}
+    <text x="${W-P}" y="14" fill="#6c8a78" font-size="10" text-anchor="end">${acc}/${show.length} accepted</text>
+  </svg>`;
+}
+
+/* ===================== OVERVIEW (PRO) ===================== */
+function openOverview(){
+  if(!pro) return openLicense();
+  closeModal();
+  const bg=document.createElement("div");bg.className="bg";bg.id="ovBg";
+  bg.addEventListener("mousedown",e=>{if(e.target===bg)bg.remove();});
+  let rows="";
+  for(const a of DB.animals){
+    const lf=lastFeed(a),ws=weightSeries(a),last=ws[ws.length-1];
+    const od=isOverdue(a);
+    rows+=`<tr>
+      <td><b>${esc(a.name)}</b><br><span style="color:var(--mut2);font-size:11px">${esc(a.species||"")}</span></td>
+      <td>${lf?daysAgoTxt(lf.ts)+" ago":"never"}</td>
+      <td>${last?last.grams+" g":"—"}</td>
+      <td>${a.feedEvery?(od?'<span style="color:#f0c674">⚠ overdue</span>':"ok"):"—"}</td>
+    </tr>`;
+  }
+  bg.innerHTML=`<div class="modal" style="max-width:560px">
+    <div class="mhead"><h3>Multi-animal overview</h3>
+    <button class="btn-sm btn-ghost" onclick="document.getElementById('ovBg').remove()">✕</button></div>
+    <table class="overview-tbl"><thead><tr><th>Animal</th><th>Last fed</th><th>Weight</th><th>Feed status</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="4" style="color:var(--mut)">No animals yet.</td></tr>'}</tbody></table>
+    <button class="btn" style="width:100%;margin-top:16px" onclick="exportCSV()">Export all records to CSV</button>
+  </div>`;
+  document.body.appendChild(bg);
+}
+
+/* ===================== CSV EXPORT (PRO) ===================== */
+function csvCell(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function exportCSV(){
+  if(!pro) return openLicense();
+  const head=["animal","species","morph","datetime","type","prey","accepted","grams","warm_temp","cool_temp","humidity","note"];
+  const lines=[head.join(",")];
+  for(const a of DB.animals){
+    for(const e of entriesOf(a)){
+      lines.push([
+        a.name,a.species||"",a.morph||"",new Date(e.ts).toISOString(),
+        (TYPES[e.type]||{}).label||e.type,
+        e.prey||"",e.accepted||"",e.grams==null?"":e.grams,
+        e.warm||"",e.cool||"",e.humidity||"",e.note||""
+      ].map(csvCell).join(","));
+    }
+  }
+  const blob=new Blob([lines.join("\n")],{type:"text/csv"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="herplog-export-"+new Date().toISOString().slice(0,10)+".csv";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  toast("CSV exported");
+}
+
+/* ===================== ANIMAL FORM ===================== */
+function openAnimalForm(id){
+  const a = id ? DB.animals.find(x=>x.id===id) : null;
+  closeModal();
+  const bg=document.createElement("div");bg.className="bg";bg.id="afBg";
+  bg.addEventListener("mousedown",e=>{if(e.target===bg)bg.remove();});
+  bg.innerHTML=`<div class="modal">
+    <div class="mhead"><h3>${a?"Edit animal":"Add animal"}</h3>
+    <button class="btn-sm btn-ghost" onclick="document.getElementById('afBg').remove()">✕</button></div>
+    <label class="fld"><span class="lab">Name *</span><input id="afName" value="${a?esc(a.name):""}" placeholder="e.g. Noodle"></label>
+    <label class="fld"><span class="lab">Species</span><input id="afSpecies" value="${a?esc(a.species||""):""}" placeholder="e.g. Ball python (Python regius)"></label>
+    <label class="fld"><span class="lab">Morph / type</span><input id="afMorph" value="${a?esc(a.morph||""):""}" placeholder="e.g. Pastel, Het Albino"></label>
+    <label class="fld"><span class="lab">Acquired date (optional)</span><input id="afAcq" type="date" value="${a?esc(a.acquired||""):""}"></label>
+    <label class="fld"><span class="lab">Feed reminder — flag as overdue after N days (0 = off)</span><input id="afFeed" type="number" min="0" step="1" value="${a&&a.feedEvery?a.feedEvery:""}" placeholder="e.g. 7"></label>
+    <div class="err" id="afErr"></div>
+    <div class="row" style="margin-top:6px">
+      ${a?`<button class="btn-ghost" style="flex:0 0 auto;color:#d8694e;border-color:#5a2c22" onclick="delAnimal('${a.id}')">Delete</button>`:""}
+      <button class="btn-acc" style="flex:1" onclick="saveAnimal('${a?a.id:""}')">${a?"Save changes":"Add animal"}</button>
+    </div>
+  </div>`;
+  document.body.appendChild(bg);
+  setTimeout(()=>{const n=document.getElementById("afName");if(n&&!a)n.focus();},30);
+}
+function saveAnimal(id){
+  const name=document.getElementById("afName").value.trim();
+  if(!name){document.getElementById("afErr").textContent="Name is required.";return;}
+  const data={
+    name, species:document.getElementById("afSpecies").value.trim(),
+    morph:document.getElementById("afMorph").value.trim(),
+    acquired:document.getElementById("afAcq").value,
+    feedEvery:parseInt(document.getElementById("afFeed").value)||0
+  };
+  if(id){
+    const a=DB.animals.find(x=>x.id===id);Object.assign(a,data);
+  }else{
+    DB.animals.push({id:uid(),...data,entries:[]});
+  }
+  save();closeModal();render();
+  toast(id?"Animal updated":"Animal added");
+}
+function delAnimal(id){
+  const a=DB.animals.find(x=>x.id===id);
+  if(!confirm(`Delete "${a?a.name:"animal"}" and all its log entries? This cannot be undone.`))return;
+  DB.animals=DB.animals.filter(x=>x.id!==id);
+  if(cur===id)cur=null;
+  save();closeModal();render();toast("Animal deleted");
+}
+
+/* ===================== ENTRY FORM ===================== */
+function openEntryForm(animalId){
+  closeModal();
+  const a=DB.animals.find(x=>x.id===animalId);
+  const bg=document.createElement("div");bg.className="bg";bg.id="efBg";
+  bg.addEventListener("mousedown",e=>{if(e.target===bg)bg.remove();});
+  let typeOpts="";for(const t in TYPES)typeOpts+=`<option value="${t}">${TYPES[t].ico}  ${TYPES[t].label}</option>`;
+  bg.innerHTML=`<div class="modal">
+    <div class="mhead"><h3>Log entry — ${esc(a.name)}</h3>
+    <button class="btn-sm btn-ghost" onclick="document.getElementById('efBg').remove()">✕</button></div>
+    <label class="fld"><span class="lab">Type</span><select id="efType" onchange="efFields()">${typeOpts}</select></label>
+    <label class="fld"><span class="lab">Date &amp; time</span><input id="efWhen" type="datetime-local" value="${todayInput()}"></label>
+    <div id="efDyn"></div>
+    <label class="fld"><span class="lab">Note (optional)</span><textarea id="efNote" rows="2" placeholder="anything worth remembering…"></textarea></label>
+    <div class="err" id="efErr"></div>
+    <button class="btn-acc" style="width:100%" onclick="saveEntry('${animalId}')">Save entry</button>
+  </div>`;
+  document.body.appendChild(bg);
+  efFields();
+}
+function efFields(){
+  const t=document.getElementById("efType").value;
+  const d=document.getElementById("efDyn");
+  let h="";
+  if(t==="feed"){
+    h=`<label class="fld"><span class="lab">Prey item</span><input id="efPrey" placeholder="e.g. Adult mouse, 2× crickets"></label>
+       <label class="fld"><span class="lab">Result</span><select id="efAcc"><option value="accepted">Accepted ✓</option><option value="refused">Refused ✗</option></select></label>`;
+  } else if(t==="weight"){
+    h=`<label class="fld"><span class="lab">Weight (grams)</span><input id="efGrams" type="number" min="0" step="0.1" inputmode="decimal" placeholder="e.g. 412"></label>`;
+  } else if(t==="env"){
+    h=`<div class="row">
+        <label class="fld"><span class="lab">Warm side (°)</span><input id="efWarm" type="number" step="0.1" inputmode="decimal" placeholder="32"></label>
+        <label class="fld"><span class="lab">Cool side (°)</span><input id="efCool" type="number" step="0.1" inputmode="decimal" placeholder="26"></label>
+       </div>
+       <label class="fld"><span class="lab">Humidity (%)</span><input id="efHum" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="55"></label>`;
+  } else if(t==="shed"){
+    h=`<p class="note">Records a shed on the chosen date. Add any detail (full / incomplete, stuck eye caps…) in the note.</p>`;
+  } else if(t==="poop"){
+    h=`<p class="note">Records a defecation. Add appearance/notes below if relevant.</p>`;
+  } else if(t==="vet"){
+    h=`<p class="note">Use the note below for symptoms, diagnosis, meds or vet advice.</p>`;
+  }
+  d.innerHTML=h;
+}
+function saveEntry(animalId){
+  const a=DB.animals.find(x=>x.id===animalId);
+  const t=document.getElementById("efType").value;
+  const whenV=document.getElementById("efWhen").value;
+  const ts=whenV?new Date(whenV).getTime():Date.now();
+  const e={id:uid(),type:t,ts,note:document.getElementById("efNote").value.trim()||""};
+  const err=document.getElementById("efErr");err.textContent="";
+  if(t==="feed"){e.prey=document.getElementById("efPrey").value.trim();e.accepted=document.getElementById("efAcc").value;}
+  else if(t==="weight"){const g=parseFloat(document.getElementById("efGrams").value);if(isNaN(g)){err.textContent="Enter a weight in grams.";return;}e.grams=g;}
+  else if(t==="env"){
+    e.warm=document.getElementById("efWarm").value.trim();
+    e.cool=document.getElementById("efCool").value.trim();
+    e.humidity=document.getElementById("efHum").value.trim();
+    if(!e.warm&&!e.cool&&!e.humidity){err.textContent="Enter at least one of warm/cool/humidity.";return;}
+  }
+  if(!a.entries)a.entries=[];
+  a.entries.push(e);
+  save();closeModal();render();toast(TYPES[t].label+" logged");
+}
+function delEntry(animalId,entryId){
+  const a=DB.animals.find(x=>x.id===animalId);
+  if(!a)return;
+  a.entries=(a.entries||[]).filter(e=>e.id!==entryId);
+  save();renderDetail();render();toast("Entry deleted");
+}
+
+/* ===================== MODAL / TOAST UTIL ===================== */
+function closeModal(){document.querySelectorAll(".bg").forEach(b=>{if(b.id!=="licBg"||true)b.remove();});}
+let toastT;
+function toast(m){const el=document.getElementById("toast");el.textContent=m;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),2200);}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".bg").forEach(b=>b.remove());});
+
+/* ===================== BOOT ===================== */
+document.getElementById("proBtn").onclick=openLicense;
+load();
+(async()=>{const saved=localStorage.getItem("herplog_license");if(saved)await applyLicense(saved,true);render();})();
+render();
+</script>
+</body>
+</html>
